@@ -18,13 +18,22 @@ function getSession(req) {
   catch { return null; }
 }
 async function tokenRequest(params) {
+  // Trim env values: a pasted secret with stray whitespace/newline silently
+  // fails the exchange with invalid_client.
+  const client_id = (process.env.HEVY_CLIENT_ID || '').trim();
+  const client_secret = (process.env.HEVY_CLIENT_SECRET || '').trim();
+  if (!client_id || !client_secret) throw new Error('missing_env: HEVY_CLIENT_ID/HEVY_CLIENT_SECRET not set');
   const r = await fetch('https://hevy.com/api/token', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ ...params, client_id: process.env.HEVY_CLIENT_ID, client_secret: process.env.HEVY_CLIENT_SECRET }),
+    body: new URLSearchParams({ ...params, client_id, client_secret }),
   });
-  if (!r.ok) throw new Error('token exchange failed: ' + r.status);
-  return r.json();
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok || !body.access_token) {
+    const detail = body.error || body.message || 'no_access_token';
+    throw new Error(`token_${r.status}:${detail}`);
+  }
+  return body;
 }
 async function hevyFetch(req, res, path, opts = {}) {
   let s = getSession(req);

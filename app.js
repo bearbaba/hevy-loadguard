@@ -219,5 +219,7 @@ $('#demoBtn').addEventListener('click', async () => {
   const workouts = await loadData();
   state.result = LoadGuard.analyse(workouts);
   render();
-  if (new URLSearchParams(location.search).get('connected')) toast('Hevy connected — proposals now run on your real history.');
+  const q = new URLSearchParams(location.search);
+  if (q.get('connected') === '1') toast('Hevy connected — proposals now run on your real history.');
+  else if (q.get('connected') === '0') toast('Hevy connection failed (' + (q.get('reason') || 'unknown') + '). Tap Connect Hevy to retry.');
 })();
