@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoadGuard — the approval gate for your AI coach</title>
+<meta name="description" content="An AI coach that proposes your next loads from real Hevy data — and a deterministic gate (ALLOW / REVIEW / BLOCK) that keeps you in control of every change.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23c8f31d'/%3E%3Cpath d='M28 68V32h12v26h20v10z' fill='%230b0d08'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand"><span class="mark">L</span><div><strong>LOADGUARD</strong><small>AI coach · human gate</small></div></div>
+    <nav id="nav">
+      <button data-view="queue" class="active">Approval queue <span class="pill" id="navCount">–</span></button>
+      <button data-view="lifts">Your lifts</button>
+      <button data-view="audit">Audit receipts</button>
+      <button data-view="how">How the gate works</button>
+    </nav>
+    <div class="side-foot">
+      <div class="conn" id="connBox">
+        <span class="dot demo"></span><div><strong id="connTitle">Demo athlete</strong><small id="connSub">Sample data, labelled. Connect Hevy for your own.</small></div>
+      </div>
+      <button class="btn volt" id="connectBtn">Connect Hevy</button>
+      <button class="btn ghost" id="demoBtn" hidden>Back to demo athlete</button>
+      <p class="fine">LoadGuard never writes to your Hevy account without your explicit approval of each change. No data is used to train models.</p>
+    </div>
+  </aside>
+
+  <main>
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Hevy Labs · Best AI &amp; Agents</p>
+        <h1>Your AI coach proposes.<br><span class="volt-text">You hold the gate.</span></h1>
+        <p class="lede">LoadGuard reads your Hevy history, drafts next-session load changes with the evidence attached, and runs every change through a deterministic <b>ALLOW / REVIEW / BLOCK</b> gate before anything touches your account.</p>
+      </div>
+      <div class="kpis" id="kpis"></div>
+    </header>
+
+    <section id="view-queue" class="view">
+      <div class="budget card" id="budgetCard"></div>
+      <div class="queue-head"><h2>Pending proposals</h2><p>Approve, reject, or stress-test each one. Drag the load slider to see the gate react — try to smuggle a +25% jump past it.</p></div>
+      <div id="queue" class="queue"></div>
+    </section>
+
+    <section id="view-lifts" class="view" hidden>
+      <div class="queue-head"><h2>Your lifts, from the data</h2><p>Top-set load, estimated 1RM (Epley) and RPE across your logged sessions. The coach only sees what is here.</p></div>
+      <div id="lifts" class="lifts"></div>
+    </section>
+
+    <section id="view-audit" class="view" hidden>
+      <div class="queue-head"><h2>Audit receipts</h2><p>Every decision is hash-chained (SHA-256). Edit history and the chain breaks — verify it yourself.</p></div>
+      <div class="card" id="auditCard"></div>
+    </section>
+
+    <section id="view-how" class="view" hidden>
+      <div class="how">
+        <article class="card"><span class="step">01</span><h3>The coach proposes</h3><p>A transparent rules-based coach reads your last sessions per lift — top set, RPE trend, e1RM movement, plateau and grinding detection — and drafts one change per lift with its reasoning and the exact workout IDs behind it. No black box, no chat.</p></article>
+        <article class="card"><span class="step">02</span><h3>The gate decides</h3><p>Every proposal passes policy: single-step ceiling +10%, auto-approve only ≤+5%, at least 3 distinct evidence sessions, no increases while grinding at RPE ≥9.5, stale-data checks — and a <b>cumulative weekly load budget</b> so ten small increases cannot smuggle one big spike.</p></article>
+        <article class="card"><span class="step">03</span><h3>You approve, then it writes</h3><p>ALLOW still waits for your tap. REVIEW shows you exactly why. BLOCK cannot be applied at all. Approved changes are written to your Hevy routine via the API and sealed into a hash-chained audit receipt.</p></article>
+        <article class="card wide"><h3>Policy, in the open</h3><div id="policyTable"></div>
+        <p class="fine">Built for Hevy Labs. OAuth scopes requested: read-workout, read-routine, modify-routine (only used after your approval). Demo mode uses a labelled sample athlete — connect Hevy to run the identical engine on your real history.</p></article>
+      </div>
+    </section>
+
+    <footer>LoadGuard · an approval gate for AI coaching on Hevy · <span id="footNote">Demo athlete data is synthetic and labelled as such.</span></footer>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="engine.js"></script>
+<script src="demo-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
