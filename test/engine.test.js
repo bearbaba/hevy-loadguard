@@ -67,3 +67,11 @@ test('e1RM (Epley) sanity', () => {
   assert.ok(Math.abs(LG.e1rm(100, 5) - 116.7) < 0.1);
   assert.equal(LG.e1rm(0, 5), 0);
 });
+
+test('connected account with zero workouts is connected-empty, never demo', () => {
+  assert.equal(LG.classifyConnection({ username: 'bearcrypto2021', workouts: [] }), 'connected-empty');
+  assert.equal(LG.classifyConnection({ username: 'bearcrypto2021', workouts: [{ id: 'w1' }] }), 'live');
+  assert.equal(LG.classifyConnection({ username: null, workouts: [] }), 'demo');
+  assert.equal(LG.classifyConnection(null), 'demo');
+  assert.equal(LG.classifyConnection({ error: 'not connected' }), 'demo');
+});

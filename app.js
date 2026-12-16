@@ -14,9 +14,13 @@ async function loadData() {
     const r = await fetch('/api/workouts');
     if (r.ok) {
       const data = await r.json();
-      if (data.workouts && data.workouts.length) {
-        state.mode = 'live'; state.username = data.username;
-        return data.workouts;
+      state.mode = LoadGuard.classifyConnection(data);
+      if (state.mode === 'live') { state.username = data.username; return data.workouts; }
+      if (state.mode === 'connected-empty') {
+        // Connected, but no workout history yet: keep the real identity on
+        // screen and run the gate on clearly labelled sample proposals.
+        state.username = data.username;
+        return LoadGuardDemo.demoWorkouts();
       }
     }
   } catch { /* static hosting: demo mode */ }
@@ -61,11 +65,22 @@ function render() {
   $('#lifts').innerHTML = exercises.map(liftCard).join('');
   renderAudit(); renderPolicy();
   const live = state.mode === 'live';
-  $('#connTitle').textContent = live ? '@' + state.username : 'Demo athlete';
-  $('#connSub').textContent = live ? 'Connected to Hevy. Proposals use your real history.' : 'Sample data, labelled. Connect Hevy for your own.';
-  document.querySelector('.dot').className = 'dot ' + (live ? 'live' : 'demo');
-  $('#connectBtn').hidden = live; $('#demoBtn').hidden = !live;
-  $('#footNote').textContent = live ? 'Connected account data stays between you and Hevy.' : 'Demo athlete data is synthetic and labelled as such.';
+  const empty = state.mode === 'connected-empty';
+  const connected = live || empty;
+  $('#connTitle').textContent = connected ? '@' + state.username : 'Demo athlete';
+  $('#connSub').textContent = live ? 'Connected to Hevy. Proposals use your real history.'
+    : empty ? 'Connected to Hevy. No workout history yet — proposals below are labelled samples.'
+    : 'Sample data, labelled. Connect Hevy for your own.';
+  document.querySelector('.dot').className = 'dot ' + (connected ? 'live' : 'demo');
+  $('#connectBtn').hidden = connected; $('#demoBtn').hidden = !connected;
+  $('#demoBtn').textContent = 'Disconnect Hevy';
+  const banner = $('#sampleBanner');
+  banner.hidden = !empty;
+  if (empty) banner.innerHTML = `<strong>Connected as @${esc(state.username)} — no workout history yet.</strong>
+    <span>Your Hevy account has no logged workouts, so the proposals below are <b>sample proposals</b> from the labelled demo athlete, running the identical gate. Approving one writes nothing to your account. Log a workout in Hevy and reload, and LoadGuard switches to your real history.</span>`;
+  $('#footNote').textContent = live ? 'Connected account data stays between you and Hevy.'
+    : empty ? 'Connected account, sample proposals: synthetic data, labelled as such.'
+    : 'Demo athlete data is synthetic and labelled as such.';
 }
 
 function propCard(p) {
@@ -141,7 +156,9 @@ async function decide(p, decision) {
     } catch { toast('Approved and sealed locally; Hevy write unreachable.'); }
   } else {
     toast(decision === 'approved'
-      ? `Approved. Receipt #${entry.seq} sealed — in live mode this writes to your Hevy routine.`
+      ? (state.mode === 'connected-empty'
+          ? `Approved sample proposal. Receipt #${entry.seq} sealed — nothing was written to your Hevy account.`
+          : `Approved. Receipt #${entry.seq} sealed — in live mode this writes to your Hevy routine.`)
       : 'Rejected. Nothing was written to any account.');
   }
   render();
@@ -220,6 +237,8 @@ $('#demoBtn').addEventListener('click', async () => {
   state.result = LoadGuard.analyse(workouts);
   render();
   const q = new URLSearchParams(location.search);
-  if (q.get('connected') === '1') toast('Hevy connected — proposals now run on your real history.');
+  if (q.get('connected') === '1') toast(state.mode === 'connected-empty'
+    ? 'Hevy connected as @' + state.username + ' — no workout history yet, so proposals are labelled samples.'
+    : 'Hevy connected — proposals now run on your real history.');
   else if (q.get('connected') === '0') toast('Hevy connection failed (' + (q.get('reason') || 'unknown') + '). Tap Connect Hevy to retry.');
 })();

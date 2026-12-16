@@ -192,5 +192,16 @@
     };
   }
 
-  return { analyse, gate, propose, exerciseSessions, analyseExercise, receipt, verifyChain, e1rm, POLICY };
+  // Connection state from /api/workouts payload. A connected account with
+  // zero workouts is still connected — it must never fall back to looking
+  // like the demo athlete; the UI shows sample proposals, labelled.
+  function classifyConnection(data) {
+    if (!data || typeof data !== 'object') return 'demo';
+    const workouts = Array.isArray(data.workouts) ? data.workouts : null;
+    if (workouts && workouts.length) return 'live';
+    if (data.username) return 'connected-empty';
+    return 'demo';
+  }
+
+  return { analyse, gate, propose, exerciseSessions, analyseExercise, receipt, verifyChain, e1rm, classifyConnection, POLICY };
 });

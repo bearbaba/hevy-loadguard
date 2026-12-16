@@ -118,3 +118,8 @@ footer{color:var(--mut);font-size:12.5px;padding:34px 0 6px;border-top:1px solid
   .how{grid-template-columns:1fr}
   .queue,.lifts{grid-template-columns:1fr}
 }
+
+.sample-banner{border-style:dashed;border-color:var(--amber);margin-bottom:18px;display:grid;gap:6px}
+.sample-banner strong{font:800 16px Archivo;letter-spacing:.02em}
+.sample-banner span{color:var(--mut);font-size:13.5px;line-height:1.55;max-width:760px}
+.sample-banner[hidden]{display:none}
